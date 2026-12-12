@@ -421,11 +421,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--region", default=os.getenv("AWS_REGION", "sa-east-1"))
     parser.add_argument("--cluster", default="remobs-inventario-cluster")
     parser.add_argument("--service", default="remobs-inventario-backend")
-    parser.add_argument("--pnboia-base-url", default=os.getenv("REMOBS_PNBOIA_BASE_URL", "http://dados.pnboia.org"))
-    parser.add_argument("--pnboia-token", default=os.getenv("REMOBS_PNBOIA_TOKEN", "JXlFe-ybjfGGJgJRpKfa"))
+    parser.add_argument("--pnboia-base-url", default=os.getenv("REMOBS_PNBOIA_BASE_URL"))
+    parser.add_argument("--pnboia-token", default=os.getenv("REMOBS_PNBOIA_TOKEN"))
     parser.add_argument("--skip-metadata", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if not args.pnboia_token or not args.pnboia_base_url:
+        parser.error("informe --pnboia-token e --pnboia-base-url (ou REMOBS_PNBOIA_TOKEN e REMOBS_PNBOIA_BASE_URL)")
+    return args
 
 
 def main() -> int:

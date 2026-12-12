@@ -436,7 +436,9 @@ def test_sincroniza_plataformas_pnboia(client: TestClient, monkeypatch) -> None:
             "metadata_error": None,
         }
     ]
-    monkeypatch.setattr(platforms_router, "fetch_platform_payloads", lambda include_metadata=True: payloads)
+    monkeypatch.setattr(platforms_router, "fetch_platform_payloads", lambda **_: payloads)
+    monkeypatch.setitem(platforms_router.settings.__dict__, "pnboia_token", "token-so-do-teste")
+    monkeypatch.setitem(platforms_router.settings.__dict__, "pnboia_base_url", "http://api-externa-falsa.invalid")
 
     preview = client.get("/platforms/pnboia/preview", headers=ADMIN)
     assert preview.status_code == 200, preview.text
