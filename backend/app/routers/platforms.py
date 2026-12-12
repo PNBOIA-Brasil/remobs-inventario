@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_async_session
 from app.core.errors import AppError
 from app.core.permissions import require_any_permission, require_permissions
@@ -78,8 +79,18 @@ async def preview_pnboia_platforms(
     session: AsyncSession = Depends(get_async_session),
 ) -> dict:
     """Consulta a API de boias PNBOIA e devolve as plataformas para o usuário conferir antes de gravar."""
+    token, base_url = settings.pnboia_token.strip(), settings.pnboia_base_url.strip()
+    if not token or not base_url:
+        raise AppError(
+            "A consulta à API PNBOIA não está configurada.", code="pnboia_not_configured", status_code=503
+        )
     try:
-        payloads = await asyncio.to_thread(fetch_platform_payloads, include_metadata=False)
+        payloads = await asyncio.to_thread(
+            fetch_platform_payloads,
+            base_url=base_url,
+            token=token,
+            include_metadata=False,
+        )
     except Exception as exc:  # noqa: BLE001 - a API externa pode falhar de várias formas
         raise AppError("Não foi possível consultar a API PNBOIA agora.", code="pnboia_unavailable", status_code=502) from exc
     # Inclui excluídas: o nome é único e a sincronização restaura a excluída em vez de duplicar.

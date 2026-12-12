@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import logging
+import secrets
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
@@ -15,6 +19,7 @@ class Settings(BaseSettings):
         env_file=str(BASE_DIR / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     app_name: str = "remobs-inventario"
@@ -26,7 +31,7 @@ class Settings(BaseSettings):
     database_schema: str = ""
     database_ssl: str = ""
 
-    jwt_secret: str = "CHANGE_ME_IN_PROD"
+    jwt_secret: str = ""
     jwt_issuer: str = "remobs-users"
     jwt_audience: str = "remobs-api"
 
@@ -44,6 +49,22 @@ class Settings(BaseSettings):
     invoice_ai_model_id: str = "qwen.qwen3-vl-235b-a22b"
     invoice_ai_region: str = "sa-east-1"
     invoice_ai_role_arn: str = ""
+
+    # API externa de plataformas: sem valor padrão; a prévia responde 503 enquanto faltar um dos dois.
+    pnboia_token: str = ""
+    pnboia_base_url: str = ""
+
+    @model_validator(mode="after")
+    def _require_jwt_secret(self) -> "Settings":
+        # shortcut: sem tamanho mínimo, exigir 32 caracteres depois da troca da chave em produção
+        if not self.jwt_secret.strip():
+            if self.environment.strip().lower() not in {"dev", "test"}:
+                raise ValueError("REMOBS_JWT_SECRET é obrigatória fora dos ambientes dev e test.")
+            self.jwt_secret = secrets.token_urlsafe(32)
+            logger.warning(
+                "REMOBS_JWT_SECRET não foi definida: chave aleatória gerada; tokens emitidos por outro serviço não serão aceitos."
+            )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

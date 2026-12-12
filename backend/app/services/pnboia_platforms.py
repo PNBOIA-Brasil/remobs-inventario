@@ -8,8 +8,6 @@ import urllib.request
 from typing import Any
 
 
-DEFAULT_PNBOIA_BASE_URL = "http://dados.pnboia.org"
-DEFAULT_PNBOIA_TOKEN = "JXlFe-ybjfGGJgJRpKfa"
 IMPORT_MARKER_PREFIX = "remobs-import:pnboia-buoy:"
 HULL_CODE_PREFIX = "PNBOIA-HULL-"
 SENSOR_MARKER_PREFIX = "remobs-import:pnboia-sensor:"
@@ -343,8 +341,8 @@ def _fetch_json(url: str, timeout: float = 30.0) -> Any:
 
 def fetch_available_buoys(
     *,
-    base_url: str = DEFAULT_PNBOIA_BASE_URL,
-    token: str = DEFAULT_PNBOIA_TOKEN,
+    base_url: str,
+    token: str,
     timeout: float = 30.0,
 ) -> list[dict[str, Any]]:
     """Busca todas as boias e marca ativas com base no filtro operative=true."""
@@ -390,8 +388,8 @@ def fetch_available_buoys(
 def fetch_buoy_metadata(
     buoy_id: int,
     *,
-    base_url: str = DEFAULT_PNBOIA_BASE_URL,
-    token: str = DEFAULT_PNBOIA_TOKEN,
+    base_url: str,
+    token: str,
     timeout: float = 30.0,
 ) -> dict[str, Any]:
     root = base_url.rstrip("/")
@@ -406,8 +404,8 @@ def fetch_buoy_metadata(
 
 def fetch_platform_payloads(
     *,
-    base_url: str = DEFAULT_PNBOIA_BASE_URL,
-    token: str = DEFAULT_PNBOIA_TOKEN,
+    base_url: str,
+    token: str,
     timeout: float = 30.0,
     include_metadata: bool = True,
 ) -> list[dict[str, Any]]:

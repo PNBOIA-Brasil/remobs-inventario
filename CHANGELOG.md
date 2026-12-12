@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Não liberado]
+
+### Alterado — configuração explícita
+- Backend: `REMOBS_PNBOIA_TOKEN` e `REMOBS_PNBOIA_BASE_URL` sem valor padrão (prévia responde 503 `pnboia_not_configured` sem elas; o script de importação exige as duas); `REMOBS_JWT_SECRET` obrigatória fora de `dev`/`test`.
+- `register_inventory_task_definition.py`: copia o contêiner inteiro, exige `--profile` e `--image` com etiqueta fixa, recusa variável sensível nova.
+
 ## [2026-10-21]
 
 ### Publicado — adicionar item rápido na nota fiscal

@@ -13,47 +13,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 
-TEST_SECRET = "segredo-de-teste-remobs-com-tamanho-seguro"
+TEST_SECRET = os.environ["REMOBS_JWT_SECRET"]  # definido em conftest.py
 
-
-def _configure_test_environment() -> None:
-    db_path = Path(__file__).parent / f"test-{uuid.uuid4().hex}.sqlite"
-    # Remove leftovers from runs anteriores (Windows pode manter lock no arquivo fixo).
-    for stale in Path(__file__).parent.glob("test*.sqlite"):
-        try:
-            stale.unlink()
-        except OSError:
-            pass
-
-    storage_path = Path(__file__).parent / "test_storage"
-    if storage_path.exists():
-        for child in storage_path.rglob("*"):
-            if child.is_file():
-                try:
-                    child.unlink()
-                except OSError:
-                    pass
-        for child in sorted(storage_path.rglob("*"), reverse=True):
-            if child.is_dir():
-                try:
-                    child.rmdir()
-                except OSError:
-                    pass
-        try:
-            storage_path.rmdir()
-        except OSError:
-            pass
-
-    os.environ["REMOBS_DATABASE_URL"] = f"sqlite+aiosqlite:///{db_path.as_posix()}"
-    os.environ["REMOBS_DATABASE_SCHEMA"] = ""
-    os.environ["REMOBS_JWT_SECRET"] = TEST_SECRET
-    os.environ["REMOBS_JWT_ISSUER"] = "remobs-users"
-    os.environ["REMOBS_JWT_AUDIENCE"] = "remobs-api"
-    os.environ["REMOBS_ENVIRONMENT"] = "test"
-    os.environ["REMOBS_STORAGE_LOCAL_PATH"] = str(storage_path)
-
-
-_configure_test_environment()
 
 from app.core.database import Base, engine  # noqa: E402
 from app.core.database import AsyncSessionLocal  # noqa: E402
